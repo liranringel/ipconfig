@@ -11,9 +11,6 @@ readme = "README.md"
 edition = "2018"
 rust-version = "1.85"
 
-[badges]
-appveyor = { repository = "liranringel/ipconfig" }
-
 [features]
 default = ["computer"]
 computer = ["dep:windows-registry", "dep:windows-result"]
