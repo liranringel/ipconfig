@@ -180,14 +180,15 @@ pub fn get_adapters() -> Result<Vec<Adapter>> {
 }
 
 unsafe fn get_adapter(adapter_addresses_ptr: PIP_ADAPTER_ADDRESSES) -> Result<Adapter> {
-    let adapter_addresses = adapter_addresses_ptr.read_unaligned();
-    let adapter_name = CStr::from_ptr(adapter_addresses.AdapterName)
+    let adapter_addresses = unsafe { adapter_addresses_ptr.read_unaligned() };
+    let adapter_name = unsafe { CStr::from_ptr(adapter_addresses.AdapterName) }
         .to_str()?
         .to_owned();
-    let dns_servers = get_dns_servers(adapter_addresses.FirstDnsServerAddress)?;
-    let gateways = get_gateways(adapter_addresses.FirstGatewayAddress)?;
-    let prefixes = get_prefixes(adapter_addresses.FirstPrefix)?;
-    let unicast_addresses = get_unicast_addresses(adapter_addresses.FirstUnicastAddress)?;
+    let dns_servers = unsafe { get_dns_servers(adapter_addresses.FirstDnsServerAddress)? };
+    let gateways = unsafe { get_gateways(adapter_addresses.FirstGatewayAddress)? };
+    let prefixes = unsafe { get_prefixes(adapter_addresses.FirstPrefix)? };
+    let unicast_addresses =
+        unsafe { get_unicast_addresses(adapter_addresses.FirstUnicastAddress)? };
     let receive_link_speed: u64 = adapter_addresses.ReceiveLinkSpeed;
     let transmit_link_speed: u64 = adapter_addresses.TransmitLinkSpeed;
     let ipv4_metric = adapter_addresses.Ipv4Metric;
@@ -218,8 +219,10 @@ unsafe fn get_adapter(adapter_addresses_ptr: PIP_ADAPTER_ADDRESSES) -> Result<Ad
     };
     let ipv6_if_index = adapter_addresses.Ipv6IfIndex;
 
-    let description = WideCString::from_ptr_str(adapter_addresses.Description).to_string()?;
-    let friendly_name = WideCString::from_ptr_str(adapter_addresses.FriendlyName).to_string()?;
+    let description =
+        unsafe { WideCString::from_ptr_str(adapter_addresses.Description) }.to_string()?;
+    let friendly_name =
+        unsafe { WideCString::from_ptr_str(adapter_addresses.FriendlyName) }.to_string()?;
     let physical_address = if adapter_addresses.PhysicalAddressLength == 0 {
         None
     } else {
@@ -248,15 +251,17 @@ unsafe fn get_adapter(adapter_addresses_ptr: PIP_ADAPTER_ADDRESSES) -> Result<Ad
 }
 
 unsafe fn socket_address_to_ipaddr(socket_address: &SOCKET_ADDRESS) -> IpAddr {
-    let (_, sockaddr) = socket2::SockAddr::try_init(|storage, length| {
-        let sockaddr_length = usize::try_from(socket_address.iSockaddrLength).unwrap();
-        assert!(sockaddr_length <= std::mem::size_of_val(&storage.read_unaligned()));
-        let dst: *mut u8 = storage.cast();
-        let src: *const u8 = socket_address.lpSockaddr.cast();
-        dst.copy_from_nonoverlapping(src, sockaddr_length);
-        std::ptr::write_unaligned(length, socket_address.iSockaddrLength);
-        Ok(())
-    })
+    let (_, sockaddr) = unsafe {
+        socket2::SockAddr::try_init(|storage, length| {
+            let sockaddr_length = usize::try_from(socket_address.iSockaddrLength).unwrap();
+            assert!(sockaddr_length <= std::mem::size_of_val(&storage.read_unaligned()));
+            let dst: *mut u8 = storage.cast();
+            let src: *const u8 = socket_address.lpSockaddr.cast();
+            dst.copy_from_nonoverlapping(src, sockaddr_length);
+            std::ptr::write_unaligned(length, socket_address.iSockaddrLength);
+            Ok(())
+        })
+    }
     .unwrap();
 
     sockaddr.as_socket().map(|s| s.ip()).unwrap()
@@ -268,8 +273,8 @@ unsafe fn get_dns_servers(
     let mut dns_servers = vec![];
 
     while !dns_server_ptr.is_null() {
-        let dns_server = dns_server_ptr.read_unaligned();
-        let ipaddr = socket_address_to_ipaddr(&dns_server.Address);
+        let dns_server = unsafe { dns_server_ptr.read_unaligned() };
+        let ipaddr = unsafe { socket_address_to_ipaddr(&dns_server.Address) };
         dns_servers.push(ipaddr);
 
         dns_server_ptr = dns_server.Next;
@@ -282,8 +287,8 @@ unsafe fn get_gateways(mut gateway_ptr: PIP_ADAPTER_GATEWAY_ADDRESS_LH) -> Resul
     let mut gateways = vec![];
 
     while !gateway_ptr.is_null() {
-        let gateway = gateway_ptr.read_unaligned();
-        let ipaddr = socket_address_to_ipaddr(&gateway.Address);
+        let gateway = unsafe { gateway_ptr.read_unaligned() };
+        let ipaddr = unsafe { socket_address_to_ipaddr(&gateway.Address) };
         gateways.push(ipaddr);
 
         gateway_ptr = gateway.Next;
@@ -298,8 +303,8 @@ unsafe fn get_unicast_addresses(
     let mut unicast_addresses = vec![];
 
     while !unicast_addresses_ptr.is_null() {
-        let unicast_address = unicast_addresses_ptr.read_unaligned();
-        let ipaddr = socket_address_to_ipaddr(&unicast_address.Address);
+        let unicast_address = unsafe { unicast_addresses_ptr.read_unaligned() };
+        let ipaddr = unsafe { socket_address_to_ipaddr(&unicast_address.Address) };
         unicast_addresses.push(ipaddr);
 
         unicast_addresses_ptr = unicast_address.Next;
@@ -312,8 +317,8 @@ unsafe fn get_prefixes(mut prefixes_ptr: PIP_ADAPTER_PREFIX_XP) -> Result<Vec<(I
     let mut prefixes = vec![];
 
     while !prefixes_ptr.is_null() {
-        let prefix = prefixes_ptr.read_unaligned();
-        let ipaddr = socket_address_to_ipaddr(&prefix.Address);
+        let prefix = unsafe { prefixes_ptr.read_unaligned() };
+        let ipaddr = unsafe { socket_address_to_ipaddr(&prefix.Address) };
         prefixes.push((ipaddr, prefix.PrefixLength));
 
         prefixes_ptr = prefix.Next;

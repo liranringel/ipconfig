@@ -25,7 +25,7 @@ fn gen_bindings() {
         .write();
 
     let out = Command::new("rustfmt")
-        .arg("--edition=2018")
+        .arg("--edition=2024")
         .arg(output)
         .output()
         .unwrap();

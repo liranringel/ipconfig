@@ -7,7 +7,7 @@ keywords = ["ipconfig", "network", "adapter", "interface", "windows"]
 repository = "https://github.com/liranringel/ipconfig"
 documentation = "https://docs.rs/ipconfig"
 readme = "README.md"
-edition = "2018"
+edition = "2024"
 rust-version = "1.85"
 
 [features]
