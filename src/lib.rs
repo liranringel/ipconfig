@@ -28,4 +28,4 @@ mod bindings;
 pub mod computer;
 pub mod error;
 
-pub use adapter::{get_adapters, Adapter, IfType, OperStatus};
+pub use adapter::{Adapter, IfType, OperStatus, get_adapters};
