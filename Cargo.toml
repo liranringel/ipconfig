@@ -1,13 +1,13 @@
 [package]
 name = "ipconfig"
-version = "0.3.4"  # Remember to also update the html_root_url in lib.rs and the documentation links here and in README.md
+version = "0.3.4"
 authors = ["Liran Ringel <liranringel@gmail.com>"]
 description = "Get network adapters information and network configuration for windows."
 license = "MIT/Apache-2.0"
 keywords = ["ipconfig", "network", "adapter", "interface", "windows"]
 repository = "https://github.com/liranringel/ipconfig"
 homepage = "https://github.com/liranringel/ipconfig"
-documentation = "https://docs.rs/ipconfig/0.3.2/x86_64-pc-windows-msvc/ipconfig/"
+documentation = "https://docs.rs/ipconfig"
 readme = "README.md"
 edition = "2018"
 rust-version = "1.85"
@@ -29,3 +29,7 @@ windows-link = "0.101"
 [dev-dependencies]
 similar-asserts = "2"
 windows-bindgen = "0.103"
+
+[package.metadata.docs.rs]
+default-target = "x86_64-pc-windows-msvc"
+targets = ["x86_64-pc-windows-msvc", "i686-pc-windows-msvc", "aarch64-pc-windows-msvc"]

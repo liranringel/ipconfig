@@ -18,7 +18,6 @@
 //! ```
 
 #![cfg(windows)]
-#![doc(html_root_url = "https://docs.rs/ipconfig/0.3.4/x86_64-pc-windows-msvc/ipconfig/")]
 
 extern crate widestring;
 mod adapter;
