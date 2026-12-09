@@ -1,12 +1,10 @@
 #![allow(clippy::cast_ptr_alignment)]
 
-use std;
 use std::convert::TryFrom;
 use std::ffi::CStr;
 use std::net::IpAddr;
 
 use crate::error::*;
-use socket2;
 use widestring::WideCString;
 use windows_sys::Win32::Foundation::ERROR_BUFFER_OVERFLOW;
 use windows_sys::Win32::Foundation::ERROR_SUCCESS;
@@ -36,6 +34,7 @@ pub enum OperStatus {
 /// is different from `IfType::Unsupported`, as the former
 /// one is defined by the IANA itself.
 #[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub enum IfType {
     Other = 1,
     EthernetCsmacd = 6,
@@ -47,11 +46,6 @@ pub enum IfType {
     Tunnel = 131,
     Ieee1394 = 144,
     Unsupported,
-    /// This enum may grow additional variants, so this makes sure clients
-    /// don't count on exhaustive matching. (Otherwise, adding a new variant
-    /// could break existing code.)
-    #[doc(hidden)]
-    __Nonexhaustive,
 }
 
 /// Represent an adapter.
@@ -107,7 +101,7 @@ impl Adapter {
     }
     /// Get the adapter's physical (MAC) address
     pub fn physical_address(&self) -> Option<&[u8]> {
-        self.physical_address.as_ref().map(std::vec::Vec::as_slice)
+        self.physical_address.as_deref()
     }
 
     /// Get the adapter Recieve Link Speed (bits per second)

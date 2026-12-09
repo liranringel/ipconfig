@@ -1,7 +1,5 @@
 #![cfg(windows)]
 
-use ipconfig;
-
 #[test]
 fn no_error_adapters() {
     println!("Adapters: {:#?}", ipconfig::get_adapters().unwrap());
