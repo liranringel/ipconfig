@@ -21,8 +21,8 @@
 #![doc(html_root_url = "https://docs.rs/ipconfig/0.3.4/x86_64-pc-windows-msvc/ipconfig/")]
 
 extern crate widestring;
-extern crate windows_sys;
 mod adapter;
+#[allow(clippy::upper_case_acronyms, non_camel_case_types, non_snake_case)]
 mod bindings;
 
 #[cfg(feature = "computer")]

@@ -6,9 +6,6 @@ use std::net::IpAddr;
 
 use crate::error::*;
 use widestring::WideCString;
-use windows_sys::Win32::Foundation::ERROR_BUFFER_OVERFLOW;
-use windows_sys::Win32::Foundation::ERROR_SUCCESS;
-use windows_sys::Win32::Networking::WinSock::AF_UNSPEC;
 
 use crate::bindings::*;
 
@@ -150,20 +147,20 @@ pub fn get_adapters() -> Result<Vec<Adapter>> {
         let mut buf_len: ULONG = 16384;
         let mut adapters_addresses_buffer = Vec::new();
 
-        let mut result = ERROR_BUFFER_OVERFLOW;
-        while result == ERROR_BUFFER_OVERFLOW {
+        let mut result = ERROR_BUFFER_OVERFLOW as ULONG;
+        while result == ERROR_BUFFER_OVERFLOW as ULONG {
             adapters_addresses_buffer.resize(buf_len as usize, 0);
 
             result = GetAdaptersAddresses(
-                AF_UNSPEC as u32,
-                0x0080 | 0x0010, //GAA_FLAG_INCLUDE_GATEWAYS | GAA_FLAG_INCLUDE_PREFIX,
+                AF_UNSPEC as ULONG,
+                (GAA_FLAG_INCLUDE_GATEWAYS | GAA_FLAG_INCLUDE_PREFIX) as ULONG,
                 std::ptr::null_mut(),
                 adapters_addresses_buffer.as_mut_ptr() as PIP_ADAPTER_ADDRESSES,
                 &mut buf_len as *mut ULONG,
             );
         }
 
-        if result != ERROR_SUCCESS {
+        if result != ERROR_SUCCESS as ULONG {
             return Err(Error {
                 kind: ErrorKind::Os(result),
             });
