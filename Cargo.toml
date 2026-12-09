@@ -1,7 +1,6 @@
 [package]
 name = "ipconfig"
 version = "0.3.4"
-authors = ["Liran Ringel <liranringel@gmail.com>"]
 description = "Get network adapters information and network configuration for windows."
 license = "MIT/Apache-2.0"
 keywords = ["ipconfig", "network", "adapter", "interface", "windows"]
