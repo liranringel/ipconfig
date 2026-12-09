@@ -5,7 +5,6 @@ description = "Get network adapters information and network configuration for wi
 license = "MIT/Apache-2.0"
 keywords = ["ipconfig", "network", "adapter", "interface", "windows"]
 repository = "https://github.com/liranringel/ipconfig"
-homepage = "https://github.com/liranringel/ipconfig"
 documentation = "https://docs.rs/ipconfig"
 readme = "README.md"
 edition = "2018"
