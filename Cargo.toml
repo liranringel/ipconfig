@@ -23,7 +23,7 @@ windows-link = "0.101"
 
 [dev-dependencies]
 similar-asserts = "2"
-windows-bindgen = "0.103"
+windows-bindgen = "0.104"
 
 [package.metadata.docs.rs]
 default-target = "x86_64-pc-windows-msvc"
